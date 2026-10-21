@@ -4,18 +4,18 @@
 All layouts use `knix.nixosModules.default` and differ only in
 `services.knix` settings. The API endpoint is RKE2's `:9345`.
 
-## Single node
+## Single Node
 
 One machine is both server and worker. `services.knix.enable = true;` with the
 default `role = "server"` — control plane, scheduling, and API endpoint on one
 host. Good for homelabs, CI runners, and small deployments. Knix also applies
-the host tuning RKE2 and Longhorn need (bridge netfilter, overlayfs, BBR,
-conntrack limits, IP forwarding).
+the host tuning RKE2 and Longhorn need: bridge netfilter, overlayfs, BBR,
+conntrack limits, and IP forwarding.
 
-## Multi-server HA
+## Multi-Server HA
 
-Three or five servers share the control plane; RKE2 forms an etcd quorum and
-the cluster survives one (3-node) or two (5-node) server failures.
+Three or five servers share the control plane. RKE2 forms an etcd quorum, so
+the cluster survives one server failure on three nodes or two on five nodes.
 
 1. Generate a shared token: `openssl rand -hex 32 > rke2-token`; store it with
    sops-nix.
@@ -32,15 +32,15 @@ services.knix = {
 };
 ```
 
-## Worker-only nodes
+## Worker-Only Nodes
 
 `role = "agent"` machines join an existing cluster: same `tokenFile`, but they
 rely on `serverAddr` and never run the control plane or etcd. Use them to add
 compute without expanding the server pool.
 
-## Mixed (common in practice)
+## Mixed Layout
 
-Three servers (control plane + etcd voters) plus two or more workers. Point
+Three servers serve as control plane and etcd voters, plus two or more workers. Point
 `serverAddr` at a virtual IP or DNS round-robin so workers and API consumers
 always reach a healthy server:
 
