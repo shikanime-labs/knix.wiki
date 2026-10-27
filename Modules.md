@@ -33,7 +33,10 @@ modules below. All options live under `services.knix`.
 - `multus.nix` — Multus CNI meta-plugin, on by default, with `extraConfig`
   merged into the `HelmChartConfig` values.
 - `coredns.nix` — CoreDNS node caching, on by default, with the same `extraConfig`
-  pattern.
+  pattern. It also exposes CoreDNS metrics: the rendered `HelmChartConfig` sets
+  `prometheus.service.enabled = true`, and a `core-dns` scrape job targeting
+  `scrapeAddress` (default `rke2-coredns-metrics.kube-system.svc:9153`) is
+  contributed through `services.knix.prometheus.extraScrapeConfigs`.
 
 ## Addons
 
@@ -42,5 +45,10 @@ modules below. All options live under `services.knix`.
 - `longhorn.nix` — persistent storage, on by default, with `mountRoot`
   scanned for extra disks and defaulting to `/mnt`, and
   `storageReservedPercentageForDefaultDisk` defaulting to 30.
-- `prometheus.nix` — monitoring, on by default. Its option surface is minimal, just an
-  enable switch.
+- `prometheus.nix` — monitoring, on by default. On the server role it exposes the
+  control plane for scraping (controller-manager and scheduler
+  `bind-address=0.0.0.0`, RKE2 supervisor metrics) and feeds the built-in
+  `kube-etcd` (`127.0.0.1:2381`) and `kube-proxy` (`127.0.0.1:10249`) jobs to
+  prometheus and vmagent. `extraScrapeConfigs` — a list of raw scrape configs —
+  is appended to those built-in jobs; other modules such as `coredns.nix`
+  contribute their jobs through it.
