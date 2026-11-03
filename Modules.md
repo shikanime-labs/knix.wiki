@@ -24,7 +24,10 @@ modules below. All options live under `services.knix`.
   `mkExtraFlags`, auto-deploy chart rendering through `mkAutoDeployCharts` on the
   server role only, with `failurePolicy` mapped to RKE2 chart failure policy, plus node
   label plumbing and host-level tuning: bridge netfilter, overlayfs, BBR,
-  conntrack/neighbor-table limits, and IPv4/IPv6 forwarding.
+  conntrack/neighbor-table limits, IPv4/IPv6 forwarding, and the IPv6 egress
+  firewall — ULA/link-local allowed, global IPv6 rejected on the cluster
+  interface with a UDP/53 carve-out so resolvers learned via RA/DHCPv6 stay
+  reachable (hostNetwork DNS depends on it).
 
 ## Networking
 
