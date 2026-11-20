@@ -52,6 +52,9 @@ modules below. All options live under `services.knix`.
   control plane for scraping (controller-manager and scheduler
   `bind-address=0.0.0.0`, RKE2 supervisor metrics) and feeds the built-in
   `kube-etcd` (`127.0.0.1:2381`) and `kube-proxy` (`127.0.0.1:10249`) jobs to
-  prometheus and vmagent. `extraScrapeConfigs` — a list of raw scrape configs —
-  is appended to those built-in jobs; other modules such as `coredns.nix`
-  contribute their jobs through it.
+  prometheus and vmagent. Both loopback jobs carry a `relabel_configs` rule that
+  rewrites `instance` to `config.networking.hostName`, so the etcd and kube-proxy
+  series are attributed to the node rather than to `127.0.0.1`.
+  `extraScrapeConfigs` — a list of raw scrape configs — is appended to those
+  built-in jobs; other modules such as `coredns.nix` contribute their jobs
+  through it.
