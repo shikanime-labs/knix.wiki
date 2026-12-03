@@ -8,6 +8,9 @@ modules below. All options live under `services.knix`.
 
 - `knix.nix` — the top-level module. `services.knix.enable`, plus:
   - `role` — `server` by default, or `agent`.
+  - `auditPolicy` — the kube-apiserver audit policy as an attrset, `null` by
+    default; when set on the server role, `rke2.nix` renders it and hands it
+    to RKE2.
   - Networking: `clusterCidr` at `10.244.0.0/16`, `clusterCidrIPv6`
     at `fd00::/56`, `serviceCidr` at `10.96.0.0/12,fd01::/112`,
     `nodeCidrMaskSize` of 24, `nodeCidrMaskSizeIPv6` of 64, `interface` as the WAN
@@ -27,7 +30,11 @@ modules below. All options live under `services.knix`.
   conntrack/neighbor-table limits, IPv4/IPv6 forwarding, and the IPv6 egress
   firewall — ULA/link-local allowed, global IPv6 rejected on the cluster
   interface with a UDP/53 carve-out so resolvers learned via RA/DHCPv6 stay
-  reachable (hostNetwork DNS depends on it).
+  reachable (hostNetwork DNS depends on it). When `auditPolicy` is set on the
+  server role it is rendered as JSON (valid YAML) to
+  `/etc/rancher/rke2/audit-policy.yaml` through `environment.etc` and added to
+  the `rke2-server` unit's `restartTriggers`, so policy edits restart the
+  apiserver.
 
 ## Networking
 
