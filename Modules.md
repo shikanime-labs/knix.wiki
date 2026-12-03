@@ -45,7 +45,8 @@ modules below. All options live under `services.knix`.
 - `coredns.nix` — CoreDNS node caching, on by default, with the same `extraConfig`
   pattern. It also exposes CoreDNS metrics: the rendered `HelmChartConfig` sets
   `prometheus.service.enabled = true`, and a `core-dns` scrape job targeting
-  `scrapeAddress` (default `rke2-coredns-metrics.kube-system.svc:9153`) is
+  `scrapeAddress` (default
+  `rke2-coredns-rke2-coredns-metrics.kube-system.svc.cluster.local:9153`) is
   contributed through `services.knix.prometheus.extraScrapeConfigs`.
 
 ## Addons
