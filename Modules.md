@@ -43,14 +43,11 @@ modules below. All options live under `services.knix`.
 - `multus.nix` — Multus CNI meta-plugin, on by default, with `extraConfig`
   merged into the `HelmChartConfig` values.
 - `coredns.nix` — CoreDNS node caching, on by default, with the same `extraConfig`
-  pattern. It also exposes CoreDNS metrics: the rendered `HelmChartConfig` sets
-  `prometheus.service.enabled = true`, and a `node-local-dns` scrape job
-  targeting `scrapeAddress` (default `127.0.0.1:9253`, the node-local DNS
-  metrics served over loopback on every node) is contributed through
-  `services.knix.prometheus.extraScrapeConfigs`. Like the `kube-etcd` and
-  `kube-proxy` jobs, a relabel rule rewrites `instance` to the hostname, so
-  each node's cache/forward stats are attributed to that node rather than
-  merged behind one ClusterIP target.
+  pattern. The rendered `HelmChartConfig` sets `nodelocal.enabled = true` and
+  `prometheus.service.enabled = true`, so the node-local DNS cache exposes
+  Prometheus metrics on every node for downstream scraping. The in-module
+  `node-local-dns` scrape job and its `scrapeAddress` option were removed in
+  #115 — knix exposes the metrics but no longer ships the scrape job.
 
 ## Addons
 
@@ -67,5 +64,4 @@ modules below. All options live under `services.knix`.
   rewrites `instance` to `config.networking.hostName`, so the etcd and kube-proxy
   series are attributed to the node rather than to `127.0.0.1`.
   `extraScrapeConfigs` — a list of raw scrape configs — is appended to those
-  built-in jobs; other modules such as `coredns.nix` contribute their jobs
-  through it.
+  built-in jobs; it is the extension point for cluster-side scrape jobs.
